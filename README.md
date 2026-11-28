@@ -4,7 +4,7 @@ An end-to-end ELT pipeline built on real NYC yellow taxi trip data. Apache Airfl
 
 Everything runs locally with Docker Compose.
 
-> **Status:** Ingestion, staging, intermediate and marts are built, and a full `dbt build` passes all its tests. The Metabase dashboard and the written findings are next (see [Roadmap](#roadmap)).
+> **Status:** Ingestion, all dbt layers and the Metabase dashboard are built. A full `dbt build` passes all its tests. The written findings are next (see [Roadmap](#roadmap)).
 
 ---
 
@@ -113,7 +113,7 @@ flowchart TD
 | Service | URL | Login |
 |---|---|---|
 | Airflow | http://localhost:8080 | `AIRFLOW_ADMIN_USER` / `AIRFLOW_ADMIN_PASSWORD` from `.env` |
-| Metabase | http://localhost:3000 | Create an account on first visit |
+| Metabase | http://localhost:3000 | `METABASE_ADMIN_EMAIL` / `METABASE_ADMIN_PASSWORD` from `.env` (created by the dashboard setup, step 4 below) |
 | PostgreSQL | `localhost:5432` | `WAREHOUSE_USER` / `WAREHOUSE_PASSWORD`, database `WAREHOUSE_DB` |
 
 ---
@@ -130,6 +130,13 @@ flowchart TD
    The DAG downloads the month, checks it, loads it into `raw.yellow_trips` and then runs `dbt build`.
 
 3. **Loading several months:** set `"run_dbt": false` on all but the last one, so dbt runs once at the end.
+4. **Build the dashboard** once the marts exist:
+
+   ```bash
+   docker compose run --rm metabase-setup
+   ```
+
+   This creates the Metabase admin user, connects the warehouse (marts schema only) and builds the **NYC Yellow Taxi Overview** dashboard. It prints the dashboard's URL. Re-running it rebuilds the dashboard. See [docs/dashboard.md](docs/dashboard.md).
 
 **What the DAG guarantees:**
 
@@ -240,6 +247,8 @@ nyc-taxi-dbt-pipeline/
 │   └── dags/                 # ingest_yellow_trips, load_zone_lookup
 ├── ingestion/
 │   └── loaders.py            # download, validate and load functions
+├── metabase/
+│   └── setup_dashboard.py    # builds the Metabase dashboard from code
 ├── docker/postgres/
 │   └── init-databases.sh     # creates the Airflow and Metabase databases
 ├── dbt_project/
@@ -264,5 +273,5 @@ nyc-taxi-dbt-pipeline/
 - [x] **Intermediate:** shared zone and trip enrichment logic
 - [x] **Marts:** dimensions, incremental `fct_trips` and reporting tables; full `dbt build` passes
 - [ ] **Quality:** remaining singular tests from the spec, and rows removed per cleaning rule
-- [ ] **Dashboard:** Metabase panels and filters
+- [x] **Dashboard:** Metabase panels and filters, built from code
 - [ ] **Polish:** lineage screenshot, findings and optional CI
