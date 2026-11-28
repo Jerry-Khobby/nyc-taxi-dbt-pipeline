@@ -21,7 +21,7 @@ import uuid
 MB_URL = os.environ.get("MB_URL", "http://metabase:3000").rstrip("/")
 ADMIN_EMAIL = os.environ["METABASE_ADMIN_EMAIL"]
 ADMIN_PASSWORD = os.environ["METABASE_ADMIN_PASSWORD"]
-SCHEMA = os.environ.get("MARTS_SCHEMA", "analytics")
+SCHEMA = os.environ.get("MARTS_SCHEMA", "marts")
 
 DATABASE_NAME = "NYC Taxi Warehouse"
 COLLECTION_NAME = "NYC Taxi"
