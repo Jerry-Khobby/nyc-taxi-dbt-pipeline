@@ -150,6 +150,29 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # One-off: creates the Metabase admin user, connects the warehouse and
+  # (re)builds the dashboard. Not started by `up`; run it with
+  #   docker compose run --rm metabase-setup
+  metabase-setup:
+    image: python:3.12-slim
+    profiles: ["setup"]
+    command: ["python", "/setup/setup_dashboard.py"]
+    volumes:
+      - ./metabase:/setup:ro
+    environment:
+      MB_URL: http://metabase:3000
+      METABASE_PUBLIC_URL: http://localhost:${METABASE_HOST_PORT:-3000}
+      METABASE_ADMIN_EMAIL: ${METABASE_ADMIN_EMAIL:?set METABASE_ADMIN_EMAIL in .env}
+      METABASE_ADMIN_PASSWORD: ${METABASE_ADMIN_PASSWORD:?set METABASE_ADMIN_PASSWORD in .env}
+      MARTS_SCHEMA: ${MARTS_SCHEMA:-analytics}
+      WAREHOUSE_HOST: postgres
+      WAREHOUSE_PORT: "5432"
+      WAREHOUSE_USER: ${WAREHOUSE_USER}
+      WAREHOUSE_PASSWORD: ${WAREHOUSE_PASSWORD}
+      WAREHOUSE_DB: ${WAREHOUSE_DB}
+    depends_on:
+      - metabase
+
 volumes:
   postgres-data:
   airflow-logs:
