@@ -136,6 +136,12 @@ def download_file(url: str, dest: str | Path) -> Path:
             for chunk in response.iter_content(chunk_size=DOWNLOAD_CHUNK_BYTES):
                 handle.write(chunk)
 
+    # The CDN occasionally answers 200 with an empty body. Treat that as a
+    # failed download (retried by Airflow), never as a valid file.
+    if partial.stat().st_size == 0:
+        partial.unlink()
+        raise IOError(f"{url} returned an empty file")
+
     os.replace(partial, dest)
     log.info("Saved %s (%.1f MB)", dest, dest.stat().st_size / 1e6)
     return dest
