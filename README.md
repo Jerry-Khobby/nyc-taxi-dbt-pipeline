@@ -4,7 +4,7 @@ An end-to-end ELT pipeline built on real NYC yellow taxi trip data. Apache Airfl
 
 Everything runs locally with Docker Compose.
 
-> **Status:** Ingestion, all dbt layers and the Metabase dashboard are built. A full `dbt build` passes all its tests. The written findings are next (see [Roadmap](#roadmap)).
+> **Status:** Ingestion, all dbt layers and the Metabase dashboard are built. A full `dbt build` passes all its tests. See the [Findings](#findings).
 
 ---
 
@@ -202,6 +202,52 @@ flowchart LR
 
 ---
 
+## Findings
+
+From the two months loaded so far: **January 2024** and **August 2026**, 6.03 million cleaned trips and $173.7M of revenue. The two months are 2.5 years and two seasons apart, so differences between them mix the long-term trend with seasonal effects. More months are needed to separate the two.
+
+### When and where is demand highest?
+
+- **The evening rush is the peak.** 18:00 is the busiest hour, averaging 6,622 pickups a day, followed by 17:00 (6,410). The quietest hours are 04:00–05:00, with about 750 an hour, nine times fewer than the peak.
+- **Thursday and Saturday are the busiest days**, with about 108,000 trips each. Monday is the quietest, with 82,900, 23% fewer.
+- **Manhattan dominates.** It has 88.2% of all pickups. Queens is second with 9.3%, almost all of it from the airports. Brooklyn and the Bronx together account for 2.3%.
+
+### Which zones and routes generate the most trips?
+
+- **JFK Airport is the single busiest pickup zone** (284,904 pickups). Midtown Center (270,715) and Upper East Side South (262,575) are close behind.
+- **The top routes are short trips within the Upper East Side.** The busiest is Upper East Side South to Upper East Side North (36,135 trips), followed by the reverse (31,309). The next two are trips that start and end in the same zone.
+
+### How much revenue comes from airport trips?
+
+- **Airport trips are 9.5% of trips but 25.2% of revenue.** An airport trip averages $76.29, more than three times the $23.83 of other trips.
+- **JFK earns the most** ($26.7M), then LaGuardia ($15.5M), then Newark ($1.5M).
+- **Direction differs by airport.** 86% of JFK trips and 75% of LaGuardia trips start at the airport. Newark trips almost all go *to* the airport (1.4% start there), as NYC yellow cabs rarely pick up in New Jersey.
+
+### How do tips vary? (card payments only)
+
+- **Card is the norm.** 71.2% of trips are paid by card. Only 6.8% of card trips leave no tip at all.
+- **Tips peak in the evening.** Measured as total tips divided by total fares, tipping is highest at 18:00 (24.0%) and lowest in the early morning, around 18.5% at 05:00.
+- **The simple average is misleading.** It peaks at 03:00 (36.0%), because a few very large tips on very small fares inflate it. The median and the weighted measure don't show that peak.
+- **Thursday is the most generous day** (27.7% average). The other days range from 24.4% (Sunday) to 25.8%.
+- **Airport trips tip less as a share of the fare**: a median of 23.1% against 26.8% for other trips. The fares are much larger, so the tips are still bigger in dollars.
+
+### How do fares, distances and speeds change?
+
+| | Jan 2024 | Aug 2026 | Change |
+|---|---:|---:|---:|
+| Trips | 2,867,591 | 3,162,326 | +10.3% |
+| Average fare | $18.49 | $21.12 | +14.2% |
+| Average total paid | $27.34 | $30.15 | +10.3% |
+| Average distance | 3.29 mi | 3.72 mi | +13.1% |
+| Average duration | 15.0 min | 17.2 min | +14.7% |
+| Median speed | 9.7 mph | 9.8 mph | flat |
+
+- **Trips got longer, and fares rose with them.** Average distance and fare both rose by 13–14%, so the price per mile barely changed.
+- **Traffic speed didn't change.** The median speed stayed under 10 mph in both months.
+- **The total paid rose less than the fare.** That points to a smaller share of surcharges and tips in 2026.
+
+---
+
 ## Data quality
 
 ### Cleaning rules
@@ -247,6 +293,9 @@ nyc-taxi-dbt-pipeline/
 │   └── dags/                 # ingest_yellow_trips, load_zone_lookup
 ├── ingestion/
 │   └── loaders.py            # download, validate and load functions
+├── .github/workflows/
+│   └── dbt-ci.yml            # CI: dbt build on a sample of real data
+├── ci/                       # CI sample loader, profile and requirements
 ├── metabase/
 │   └── setup_dashboard.py    # builds the Metabase dashboard from code
 ├── docker/postgres/
@@ -274,4 +323,6 @@ nyc-taxi-dbt-pipeline/
 - [x] **Marts:** dimensions, incremental `fct_trips` and reporting tables; full `dbt build` passes
 - [ ] **Quality:** remaining singular tests from the spec, and rows removed per cleaning rule
 - [x] **Dashboard:** Metabase panels and filters, built from code
-- [ ] **Polish:** lineage screenshot, findings and optional CI
+- [x] **Findings:** answers to the business questions, in this README
+- [x] **CI:** GitHub Actions runs `dbt build` on a 50,000-trip sample on every push and pull request
+- [ ] **Polish:** architecture and lineage images
