@@ -42,6 +42,12 @@ jobs:
       WAREHOUSE_DB: nyc_taxi
       DBT_PROFILES_DIR: ${{ github.workspace }}/ci
       SAMPLE_ROWS: "50000"
+      CI_LOG_DIR: ${{ github.workspace }}/ci-logs
+
+    defaults:
+      run:
+        # pipefail: a failing command still fails its step when piped to tee.
+        shell: bash -eo pipefail {0}
 
     steps:
       - uses: actions/checkout@v5
@@ -53,20 +59,22 @@ jobs:
           cache-dependency-path: ci/requirements.txt
 
       - name: Install dbt and the loader dependencies
-        run: pip install -r ci/requirements.txt
+        run: |
+          mkdir -p "$CI_LOG_DIR"
+          pip install -r ci/requirements.txt
 
       - name: Load a sample of real data into raw
-        run: python ci/load_sample.py 2024-01
+        run: python ci/load_sample.py 2024-01 2>&1 | tee "$CI_LOG_DIR/load_sample.log"
 
       - name: dbt deps
         working-directory: dbt_project
-        run: dbt deps
+        run: dbt deps 2>&1 | tee "$CI_LOG_DIR/dbt_deps.log"
 
       - name: dbt build
         working-directory: dbt_project
-        run: dbt build --fail-fast
+        run: dbt build --fail-fast 2>&1 | tee "$CI_LOG_DIR/dbt_build.log"
 
-      - name: Report dbt failures
+      - name: Report failures
         if: failure()
         working-directory: dbt_project
-        run: python ../ci/report_dbt_failures.py
+        run: python ../ci/report_failures.py
