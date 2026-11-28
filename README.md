@@ -1,5 +1,7 @@
 # NYC Taxi Analytics Pipeline
 
+[![dbt CI](https://github.com/Jerry-Khobby/nyc-taxi-dbt-pipeline/actions/workflows/dbt-ci.yml/badge.svg)](https://github.com/Jerry-Khobby/nyc-taxi-dbt-pipeline/actions/workflows/dbt-ci.yml)
+
 An end-to-end ELT pipeline built on real NYC yellow taxi trip data. Apache Airflow downloads the monthly Parquet files and loads them into PostgreSQL. dbt cleans and models the raw data into tested dimensions, an incremental fact table and reporting tables. Metabase sits on top for dashboards.
 
 Everything runs locally with Docker Compose.
