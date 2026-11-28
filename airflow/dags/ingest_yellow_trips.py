@@ -1,11 +1,15 @@
 """Monthly ingestion of NYC yellow taxi trips into raw.yellow_trips.
 
-download -> validate -> load
+download -> validate -> load -> dbt_build
 
 Scheduled runs load the month PUBLICATION_LAG_MONTHS before the run date,
 because TLC publishes each month with a delay. Trigger manually with
 `year_month` (YYYY-MM) to load a specific month; re-running a month replaces
 its rows, so it never creates duplicates.
+
+After a successful load, dbt_build runs `dbt build` (seeds, models and tests)
+so the marts pick up the new month. Set `run_dbt` to false to skip it, for
+example when loading several months in a row and building once at the end.
 """
 
 from __future__ import annotations
@@ -47,6 +51,11 @@ PUBLICATION_LAG_MONTHS = 3
                 f"{PUBLICATION_LAG_MONTHS} months before the run date."
             ),
         ),
+        "run_dbt": Param(
+            True,
+            type="boolean",
+            description="Run dbt build after the load. Turn off to load several months first.",
+        ),
     },
     tags=["ingestion", "nyc-taxi"],
 )
@@ -82,8 +91,18 @@ def ingest_yellow_trips():
         with loaders.connect() as conn:
             return loaders.load_trip_file(conn, path, expected_rows)
 
+    # No retries: a failing dbt test fails the same way on every attempt.
+    # Exit code 99 marks the task as skipped (BashOperator's skip_on_exit_code).
+    @task.bash(retries=0, execution_timeout=timedelta(hours=2))
+    def dbt_build() -> str:
+        return (
+            'if [ "{{ params.run_dbt }}" != "True" ]; then '
+            'echo "run_dbt is off, skipping dbt build"; exit 99; fi\n'
+            'cd "$DBT_PROJECT_DIR" && dbt deps && dbt build'
+        )
+
     path = download(resolve_month())
-    load(path, validate(path))
+    load(path, validate(path)) >> dbt_build()
 
 
 ingest_yellow_trips()
