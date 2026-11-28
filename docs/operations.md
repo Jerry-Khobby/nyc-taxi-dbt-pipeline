@@ -32,6 +32,8 @@ The DAG is scheduled monthly. When it's unpaused, Airflow immediately creates a 
 2. Runs [`ci/load_sample.py`](../ci/load_sample.py), which downloads the zone lookup and January 2024 with the project's own loaders. It keeps the first 50,000 trips (`SAMPLE_ROWS`) and loads them into `raw`, exactly as the DAGs do.
 3. Runs `dbt deps` and `dbt build --fail-fast` with the CI profile in [`ci/profiles.yml`](../ci/profiles.yml). The profile reads the connection from environment variables, so it holds no secrets.
 
+Downloads are retried up to 3 times, because the TLC CDN occasionally returns an empty file to GitHub's runners. If a step fails, the last lines of its output and any failed dbt models or tests appear as annotations on the run's summary page ([`ci/report_failures.py`](../ci/report_failures.py)), so the cause is visible without opening the full logs.
+
 It takes a few minutes end to end. Most of that is installing packages and downloading the month; `dbt build` itself takes about 15 seconds on the sample. A dry run of the same steps locally passed all 68 nodes. CI checks that the models compile, run and pass their tests. It doesn't check full-volume results.
 
 ## Troubleshooting

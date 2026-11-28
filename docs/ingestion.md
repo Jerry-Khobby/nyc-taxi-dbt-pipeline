@@ -69,6 +69,7 @@ TLC adds and renames columns over time. The loader handles this without code cha
 |---|---|
 | Month not published yet | The TLC CDN answers 403 for missing files, which the loader treats as "not published". The task fails at once with a clear message. Retrying wouldn't help. |
 | Network error or server error | Retried 3 times with exponential backoff (2 minutes, rising to at most 30). |
+| Empty download | The CDN occasionally answers with an empty body. It's treated as a failed download and retried like a network error. Found while setting up CI. |
 | Corrupt file or missing columns | Fails at once in `validate`, without retrying. |
 | Row count mismatch | The load rolls back and the task fails. |
 | A dbt test fails | `dbt_build` fails with no retries, because a failing test would fail the same way again. Its time limit is 2 hours. |
