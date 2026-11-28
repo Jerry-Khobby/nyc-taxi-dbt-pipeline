@@ -12,6 +12,7 @@ The whole stack is defined in [`docker-compose.yml`](../docker-compose.yml) and 
 | `airflow-scheduler` | custom Airflow image | — | Schedules DAG runs and runs the tasks (LocalExecutor) |
 | `airflow-dag-processor` | custom Airflow image | — | Parses the DAG files |
 | `metabase` | `metabase/metabase:v0.58.42` (LTS) | 3000 | Dashboards |
+| `metabase-setup` | `python:3.12-slim` | — | One-off, run on demand: builds the dashboard (see [Dashboard](dashboard.md)). Under the `setup` profile, so `up` doesn't start it. |
 
 The Airflow services share one configuration block (`x-airflow-common`), so their settings can't drift apart. They only start after `airflow-init` has **completed successfully** and Postgres reports healthy.
 
@@ -70,6 +71,7 @@ All settings live in `.env`, which is git-ignored. [`.env.example`](../.env.exam
 | Metadata databases | `AIRFLOW_DB_USER/PASSWORD`, `METABASE_DB_USER/PASSWORD` |
 | Airflow secrets | `AIRFLOW_FERNET_KEY` (encrypts stored connections), `AIRFLOW_JWT_SECRET` (signs requests between Airflow components) |
 | Airflow login | `AIRFLOW_ADMIN_USER`, `AIRFLOW_ADMIN_PASSWORD` |
+| Metabase | `METABASE_ADMIN_EMAIL`, `METABASE_ADMIN_PASSWORD` (admin login), `MARTS_SCHEMA` (the only schema Metabase sees) |
 | Other | `AIRFLOW_UID` (Linux file ownership), host ports |
 
 - **Required values:** Compose refuses to start if either Airflow secret is missing, because `${VAR:?}` makes them required.

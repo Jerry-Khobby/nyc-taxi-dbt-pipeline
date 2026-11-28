@@ -15,6 +15,7 @@ How to run the pipeline day to day, and what to do when something goes wrong. Th
 | Re-load a month | Trigger it again. Its rows are replaced, never duplicated. |
 | Rebuild the marts from scratch | `dbt build --full-refresh` (see [Transformations](transformations.md#running-dbt)) |
 | Check source freshness | `dbt source freshness` |
+| Build or rebuild the dashboard | `docker compose run --rm metabase-setup` (see [Dashboard](dashboard.md)) |
 | See what has been loaded | `select * from raw.ingestion_log order by loaded_at;` |
 
 Expect about 5 minutes per month for the load, and about 40 minutes for a full `dbt build` on two months.

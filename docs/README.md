@@ -9,6 +9,7 @@ How the NYC Taxi pipeline is built, and why it's built that way. Each page cover
 | [Ingestion](ingestion.md) | The two Airflow DAGs and `ingestion/loaders.py`: downloading, validating and loading raw data, and triggering dbt |
 | [Transformations](transformations.md) | The dbt project: staging, intermediate and marts models, the incremental fact table, seeds and macros |
 | [Data quality](data-quality.md) | Cleaning rules with the rows each one removes, how known source issues are handled, and the test suite |
+| [Dashboard](dashboard.md) | The Metabase dashboard: how it's built from code, its panels and filters |
 | [Operations](operations.md) | Running and re-running the pipeline, plus troubleshooting for the problems already seen |
 
 For setup instructions, see the [main README](../README.md#getting-started).
