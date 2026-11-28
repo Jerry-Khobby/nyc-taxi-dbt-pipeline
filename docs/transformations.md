@@ -26,7 +26,7 @@ flowchart LR
 |---|---|---|---|
 | Staging | `models/staging/` | views, schema `staging` | One model per source table: rename, cast, clean and deduplicate. No joins. |
 | Intermediate | `models/intermediate/` | views, schema `intermediate` | Logic shared by several marts: joins and derived columns |
-| Marts | `models/marts/` | tables | What Metabase reads: dimensions, the fact table and reporting tables |
+| Marts | `models/marts/` | tables, schema `marts` | What Metabase reads: dimensions, the fact table and reporting tables |
 
 Each folder has one YAML properties file (`_sources.yml`, `_staging.yml`, `_intermediate.yml`, `_marts.yml`) holding the descriptions and tests for its models. dbt reads every `.yml` file under `models/` whatever its name. The leading underscore only sorts the file to the top of the folder.
 

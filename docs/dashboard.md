@@ -13,7 +13,7 @@ docker compose run --rm metabase-setup
 The script:
 
 1. Waits for Metabase to start. On the first run it creates the admin user from `METABASE_ADMIN_EMAIL` and `METABASE_ADMIN_PASSWORD` in `.env`. Later runs log in with the same credentials.
-2. Connects the warehouse as **NYC Taxi Warehouse**. A schema filter limits it to the marts schema (`MARTS_SCHEMA`, default `analytics`), so `raw`, `staging` and `intermediate` never appear in Metabase.
+2. Connects the warehouse as **NYC Taxi Warehouse**. A schema filter limits it to the marts schema (`MARTS_SCHEMA`, default `marts`), so `raw`, `staging` and `intermediate` never appear in Metabase.
 3. Syncs the schema. It then deletes the previous questions and dashboard in the **NYC Taxi** collection and creates them again from the definitions in the script.
 
 It's safe to re-run. Each run replaces the dashboard rather than adding a second copy. The dashboard gets a new ID each time, and the script prints its URL at the end.
@@ -61,9 +61,9 @@ Each panel was queried through the Metabase API with no filters, then with all t
 
 ## Changing the marts schema
 
-The marts are currently built in `analytics`. If they're moved to their own schema (for example by adding `+schema: marts` in `dbt_project.yml`):
+The marts are built in the `marts` schema (`+schema: marts` in `dbt_project.yml`). If that ever changes:
 
-1. Set `MARTS_SCHEMA=marts` in `.env`.
+1. Set `MARTS_SCHEMA` in `.env` to the new schema.
 2. Run `dbt build`.
 3. Run the setup again.
 

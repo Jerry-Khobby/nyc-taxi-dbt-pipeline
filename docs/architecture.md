@@ -43,11 +43,12 @@ This split means a cleaning rule can be changed and the history rebuilt (`dbt bu
 | `raw` | Ingestion | `yellow_trips`, `taxi_zones`, `ingestion_log` |
 | `staging` | dbt | `stg_yellow_trips`, `stg_taxi_zones` (views) |
 | `intermediate` | dbt | `int_taxi_zones`, `int_trips_enriched` (views) |
-| `analytics` | dbt | Seeds, dimensions, `fct_trips` and reporting tables |
+| `marts` | dbt | Dimensions, `fct_trips` and reporting tables (tables). The only schema Metabase can see. |
+| `analytics` | dbt | Seeds (`payment_types`, `rate_codes`): dbt's default target schema |
 
 dbt's default would be to prefix custom schemas with the target schema (`analytics_staging`). The [`generate_schema_name`](../dbt_project/macros/generate_schema_name.sql) macro uses each custom name as-is instead.
 
-> **Current state:** the marts and seeds have no custom schema set in `dbt_project.yml`, so they land in the default `analytics` schema. The spec calls for a dedicated `marts` schema that Metabase reads from. Adding `+schema: marts` under `marts:` in `dbt_project.yml` would do that.
+The schema for each layer is set with `+schema` in [`dbt_project.yml`](../dbt_project/dbt_project.yml). Seeds have no custom schema, so they land in the profile's target schema, `analytics`. They're inputs to the dimensions, not something the dashboard reads.
 
 ## Key design decisions
 

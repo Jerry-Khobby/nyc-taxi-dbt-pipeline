@@ -71,7 +71,7 @@ Before dbt sees the data:
 
 ## Tests
 
-A full `dbt build` runs 55 tests, and all of them currently pass.
+A full `dbt build` runs 57 tests, and all of them currently pass.
 
 | Kind | Examples |
 |---|---|
@@ -81,7 +81,7 @@ A full `dbt build` runs 55 tests, and all of them currently pass.
 | `dbt_utils.accepted_range` | fare above 0; distance between 0 and the bound; duration under the bound; hour 0–23; weekday 1–7; tip % 0–100; trip counts above 0 |
 | `dbt_utils.expression_is_true` | tip % is null unless the payment is by card; `airport_location_id` is set exactly when `is_airport_trip` is true |
 | `dbt_utils.unique_combination_of_columns` | the grain of each reporting table (zone × date × hour, weekday × hour, airport × month) |
-| Singular | [`assert_fct_trips_matches_staging`](../dbt_project/tests/assert_fct_trips_matches_staging.sql): `fct_trips` holds exactly as many trips as staging |
+| Singular | [`assert_fct_trips_matches_staging`](../dbt_project/tests/assert_fct_trips_matches_staging.sql): `fct_trips` holds exactly as many trips as staging. [`assert_dropoff_not_before_pickup`](../dbt_project/tests/assert_dropoff_not_before_pickup.sql): no trip in `fct_trips` ends before it starts. [`assert_tip_pct_null_unless_card`](../dbt_project/tests/assert_tip_pct_null_unless_card.sql): `tip_pct` is null on every non-card trip in `fct_trips`. |
 
 **Severity:** some tests are set to `warn` instead of failing the build, because a breach is worth seeing but shouldn't stop the pipeline:
 
@@ -98,10 +98,3 @@ Primary keys, required columns and the core business rules all fail the build.
 ```bash
 dbt source freshness
 ```
-
-## Still to add
-
-From spec section 7.3:
-
-- A singular test that drop-off is never earlier than pickup in `fct_trips`.
-- A singular test that tip % is null for non-card payments, on `fct_trips`. The same rule is already tested on `int_trips_enriched`.

@@ -323,7 +323,7 @@ nyc-taxi-dbt-pipeline/
 - [x] **Staging:** staging models, `valid_trip_filter` macro and tests
 - [x] **Intermediate:** shared zone and trip enrichment logic
 - [x] **Marts:** dimensions, incremental `fct_trips` and reporting tables; full `dbt build` passes
-- [ ] **Quality:** remaining singular tests from the spec, and rows removed per cleaning rule
+- [x] **Quality:** singular tests from spec 7.3, rows removed per cleaning rule, source freshness
 - [x] **Dashboard:** Metabase panels and filters, built from code
 - [x] **Findings:** answers to the business questions, in this README
 - [x] **CI:** GitHub Actions runs `dbt build` on a 50,000-trip sample on every push and pull request
