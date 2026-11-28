@@ -23,9 +23,10 @@ def main() -> None:
     log = Path("logs/dbt.log")
     if log.exists():
         lines = log.read_text(errors="replace").splitlines()
-        errors = [line for line in lines if "error" in line.lower() or "exception" in line.lower()]
-        if errors:
-            annotate("dbt.log", " | ".join(errors[-5:]))
+        # The last non-debug lines hold the error dbt stopped on.
+        tail = [line for line in lines if "[debug]" not in line][-8:]
+        for number, line in enumerate(tail, start=1):
+            annotate(f"dbt.log {number}", line)
         print("\n".join(lines[-100:]))
 
 
