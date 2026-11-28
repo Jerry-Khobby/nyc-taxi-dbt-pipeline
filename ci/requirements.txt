@@ -1,0 +1,6 @@
+# CI only. dbt versions match airflow/Dockerfile.
+dbt-core==1.12.6
+dbt-postgres==1.11.0
+psycopg[binary]==3.3.5
+pyarrow==25.0.1
+requests==2.34.2

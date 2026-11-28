@@ -1,0 +1,67 @@
+# Builds and tests the dbt project on a small sample of real TLC data.
+# Runs on every push and pull request to main.
+name: dbt CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: dbt-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: nyc_taxi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U ci -d nyc_taxi"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      # Throwaway credentials for the CI-only database above.
+      WAREHOUSE_HOST: localhost
+      WAREHOUSE_PORT: "5432"
+      WAREHOUSE_USER: ci
+      WAREHOUSE_PASSWORD: ci
+      WAREHOUSE_DB: nyc_taxi
+      DBT_PROFILES_DIR: ${{ github.workspace }}/ci
+      SAMPLE_ROWS: "50000"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ci/requirements.txt
+
+      - name: Install dbt and the loader dependencies
+        run: pip install -r ci/requirements.txt
+
+      - name: Load a sample of real data into raw
+        run: python ci/load_sample.py 2024-01
+
+      - name: dbt deps
+        working-directory: dbt_project
+        run: dbt deps
+
+      - name: dbt build
+        working-directory: dbt_project
+        run: dbt build --fail-fast
