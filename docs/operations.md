@@ -24,6 +24,16 @@ Expect about 5 minutes per month for the load, and about 40 minutes for a full `
 
 The DAG is scheduled monthly. When it's unpaused, Airflow immediately creates a run for the most recent schedule date, which loads the month three months before it. The first time this project's DAG was unpaused, that run unexpectedly loaded 2026-08. That's harmless, because the load is safe to repeat, but it takes time and disk space. If you only want manual loads, trigger runs from the UI without unpausing, or delete the scheduled run.
 
+## Continuous integration
+
+[`.github/workflows/dbt-ci.yml`](../.github/workflows/dbt-ci.yml) runs on every push and pull request to `main`. It:
+
+1. Starts an empty Postgres 17 service with throwaway credentials.
+2. Runs [`ci/load_sample.py`](../ci/load_sample.py), which downloads the zone lookup and January 2024 with the project's own loaders. It keeps the first 50,000 trips (`SAMPLE_ROWS`) and loads them into `raw`, exactly as the DAGs do.
+3. Runs `dbt deps` and `dbt build --fail-fast` with the CI profile in [`ci/profiles.yml`](../ci/profiles.yml). The profile reads the connection from environment variables, so it holds no secrets.
+
+It takes a few minutes end to end. Most of that is installing packages and downloading the month; `dbt build` itself takes about 15 seconds on the sample. A dry run of the same steps locally passed all 68 nodes. CI checks that the models compile, run and pass their tests. It doesn't check full-volume results.
+
 ## Troubleshooting
 
 ### Docker reports `input/output error`
