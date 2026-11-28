@@ -1,6 +1,8 @@
 # Secrets
 .env
 profiles.yml
+# CI profile reads env vars only, no secrets
+!ci/profiles.yml
 
 # Data files
 data/
