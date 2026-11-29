@@ -2,6 +2,8 @@
 
 How the NYC Taxi pipeline is built, and why it's built that way. Each page covers one part of the project. It describes what the code does and explains the decisions behind it, including the problems hit along the way.
 
+**New to the project?** Start with the [project overview (PDF)](project-overview.pdf). In nine pages it covers what the project is, the five business questions it answers and their answers, how it works, and how to talk about it.
+
 | Page | Covers |
 |---|---|
 | [Architecture](architecture.md) | How data moves from TLC to the dashboard, what each layer is responsible for, and the main design decisions |

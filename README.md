@@ -6,6 +6,8 @@ An end-to-end ELT pipeline built on real NYC yellow taxi trip data. Apache Airfl
 
 Everything runs locally with Docker Compose.
 
+**Short on time?** The [project overview (PDF)](docs/project-overview.pdf) covers the business questions this project answers, the answers, and how it all works.
+
 > **Status:** Ingestion, all dbt layers and the Metabase dashboard are built. A full `dbt build` passes all its tests. See the [Findings](#findings).
 
 ---
